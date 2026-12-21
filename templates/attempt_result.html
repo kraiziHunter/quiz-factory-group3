@@ -1,0 +1,116 @@
+{% extends "base.html" %}
+{% block title %}{{ t.res_title }} — {{ attempt.quiz_title }}{% endblock %}
+
+{% block content %}
+  <section class="page-shell arch-grid">
+    <div class="container">
+      <div class="page-header">
+        <div>
+          <div class="kicker">
+            <span class="kicker__num">/ REPORT #{{ attempt.id }}</span>
+            <span>{{ t.res_kicker }}</span>
+          </div>
+          <h1 class="display-title page-header__title">{{ attempt.quiz_title }}</h1>
+        </div>
+
+        <div style="display:flex;gap:10px;flex-wrap:wrap;">
+          <a href="{{ url_for('take_quiz', quiz_id=attempt.quiz_id) }}" class="btn-outline">{{ t.btn_retry }}</a>
+          <a href="{{ url_for('quiz_results', quiz_id=attempt.quiz_id) }}" class="btn-solid-dark">{{ t.btn_all_results }} →</a>
+        </div>
+      </div>
+
+      <!-- Score KPIs -->
+      <div class="kpi-grid">
+        <div class="kpi-box">
+          <div class="kpi-box__label">{{ t.res_student }}</div>
+          <div class="kpi-box__val" style="font-size:1.35rem;">{{ attempt.student_name }}</div>
+        </div>
+        <div class="kpi-box">
+          <div class="kpi-box__label">{{ t.res_score_label }}</div>
+          <div class="kpi-box__val">{{ attempt.score }} / {{ attempt.total_questions }}</div>
+        </div>
+        <div class="kpi-box">
+          <div class="kpi-box__label">{{ t.res_accuracy_label }}</div>
+          <div class="kpi-box__val" style="color:var(--orange);">{{ attempt.percentage }}%</div>
+        </div>
+        <div class="kpi-box">
+          <div class="kpi-box__label">{{ t.res_time_label }}</div>
+          <div class="kpi-box__val mono" style="font-size:1.05rem;">{{ attempt.submitted_at }}</div>
+        </div>
+      </div>
+
+      <!-- Anti-Cheating Integrity Report Card -->
+      <div class="panel-card" style="border-left:4px solid {% if attempt.cheat_status == 'cheating' %}var(--orange){% elif attempt.cheat_status == 'suspicious' %}#D97706{% else %}var(--ok){% endif %};">
+        <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:14px;margin-bottom:16px;">
+          <h2 style="font-size:1.18rem;font-weight:700;">{{ t.ac_report_title }}</h2>
+          {% if attempt.cheat_status == 'cheating' %}
+            <span class="cheat-badge cheat-badge--cheating">{{ t.cheat_cheating }} ({{ attempt.cheat_score }}%)</span>
+          {% elif attempt.cheat_status == 'suspicious' %}
+            <span class="cheat-badge cheat-badge--suspicious">{{ t.cheat_suspicious }} ({{ attempt.cheat_score }}%)</span>
+          {% else %}
+            <span class="cheat-badge cheat-badge--clean">{{ t.cheat_clean }} ({{ attempt.cheat_score }}%)</span>
+          {% endif %}
+        </div>
+
+        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;margin-bottom:14px;">
+          <div class="review-ans-box">
+            <div class="mono" style="font-size:0.7rem;color:var(--ink-secondary);">{{ t.ac_duration }}</div>
+            <strong class="mono">{{ attempt.duration_seconds }} {{ t.ac_sec }}</strong>
+          </div>
+          <div class="review-ans-box">
+            <div class="mono" style="font-size:0.7rem;color:var(--ink-secondary);">{{ t.ac_tabs }}</div>
+            <strong class="mono">{{ attempt.tab_switches }}</strong>
+          </div>
+          <div class="review-ans-box">
+            <div class="mono" style="font-size:0.7rem;color:var(--ink-secondary);">{{ t.ac_copies }}</div>
+            <strong class="mono">{{ attempt.copy_attempts }}</strong>
+          </div>
+          <div class="review-ans-box">
+            <div class="mono" style="font-size:0.7rem;color:var(--ink-secondary);">{{ t.ac_risk_score }}</div>
+            <strong class="mono">{{ attempt.cheat_score }} / 100</strong>
+          </div>
+        </div>
+
+        <div style="font-size:0.86rem;color:var(--ink-secondary);">
+          <strong>{{ t.ac_verdict }}:</strong> {{ attempt.cheat_reasons }}
+        </div>
+      </div>
+
+      <!-- Detailed Answer Breakdown -->
+      <h2 style="font-size:1.35rem;font-weight:700;margin-bottom:18px;">{{ t.res_breakdown_title }}</h2>
+
+      {% for item in attempt.breakdown %}
+        <article class="review-card {% if not item.is_correct %}review-card--wrong{% endif %}">
+          <div class="review-card__top">
+            <span class="mono" style="font-size:0.76rem;color:var(--ink-muted);">
+              / {{ "%02d"|format(item.position) }}
+            </span>
+            {% if item.is_correct %}
+              <span class="status-tag status-tag--ok">✓ {{ t.badge_correct }}</span>
+            {% else %}
+              <span class="status-tag status-tag--wrong">✕ {{ t.badge_wrong }}</span>
+            {% endif %}
+          </div>
+
+          <h3 style="font-size:1.06rem;font-weight:700;">{{ item.question_text }}</h3>
+
+          <div class="review-answers">
+            <div class="review-ans-box {% if item.is_correct %}review-ans-box--correct{% else %}review-ans-box--wrong{% endif %}">
+              <div class="mono" style="font-size:0.7rem;color:var(--ink-secondary);margin-bottom:4px;">
+                {{ t.your_answer }}
+              </div>
+              <strong>[{{ item.selected_option }}]</strong> {{ item.selected_text }}
+            </div>
+
+            <div class="review-ans-box review-ans-box--correct">
+              <div class="mono" style="font-size:0.7rem;color:var(--ink-secondary);margin-bottom:4px;">
+                {{ t.correct_answer }}
+              </div>
+              <strong>[{{ item.correct_option }}]</strong> {{ item.correct_text }}
+            </div>
+          </div>
+        </article>
+      {% endfor %}
+    </div>
+  </section>
+{% endblock %}

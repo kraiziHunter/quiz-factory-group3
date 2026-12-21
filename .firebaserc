@@ -1,0 +1,17 @@
+{
+  "projects": {
+    "default": "alym-quiz-factory-2026"
+  },
+  "targets": {
+    "alym-quiz-factory-2026": {
+      "hosting": {
+        "teacher": [
+          "alym-quiz-factory-2026"
+        ],
+        "student": [
+          "alym-quiz-students-2026"
+        ]
+      }
+    }
+  }
+}

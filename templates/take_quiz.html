@@ -1,0 +1,117 @@
+{% extends "base.html" %}
+{% block title %}{{ quiz.title }} — Quiz Factory{% endblock %}
+
+{% block content %}
+  <section class="page-shell arch-grid">
+    <div class="container">
+      <div class="page-header">
+        <div>
+          <div class="kicker">
+            <span class="kicker__num">/ {{ "%02d"|format(quiz.id) }}</span>
+            <span>{{ t.take_kicker }} • {{ quiz.category }}</span>
+          </div>
+          <h1 class="display-title page-header__title">{{ quiz.title }}</h1>
+          <p class="page-header__sub">
+            {{ quiz.description }}
+            <span class="mono" style="display:block;margin-top:8px;font-size:0.78rem;color:var(--ink-muted);">
+              {{ t.card_author }}: {{ quiz.author }} • {{ quiz.questions|length }} {{ t.card_questions }}
+            </span>
+          </p>
+        </div>
+
+        <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;">
+          <a href="{{ url_for('quiz_results', quiz_id=quiz.id) }}" class="btn-outline">{{ t.take_view_table }}</a>
+          <a href="{{ url_for('index') }}#catalog" class="btn-outline">{{ t.btn_back }}</a>
+        </div>
+      </div>
+
+      <!-- Live Anti-Cheating Proctoring Shield HUD -->
+      <div
+        class="proctor-hud"
+        id="proctorHud"
+        data-warn-tab="{{ t.ac_warn_tab }}"
+        data-warn-copy="{{ t.ac_warn_copy }}"
+      >
+        <div>
+          <div class="mono" style="font-size:0.8rem;font-weight:700;letter-spacing:0.08em;">
+            <span class="proctor-hud__dot"></span>{{ t.ac_shield_title }}
+          </div>
+          <div style="font-size:0.78rem;color:rgba(255,255,255,0.65);margin-top:3px;">
+            {{ t.ac_shield_hint }}
+          </div>
+        </div>
+
+        <div class="proctor-hud__metrics">
+          <span class="proctor-metric">{{ t.ac_timer }}: <strong id="acTimerDisplay">00:00</strong></span>
+          <span class="proctor-metric">{{ t.ac_tabs }}: <strong id="acTabsDisplay" style="color:var(--orange);">{{ prev_tabs }}</strong></span>
+          <span class="proctor-metric">{{ t.ac_copies }}: <strong id="acCopiesDisplay" style="color:var(--orange);">{{ prev_copies }}</strong></span>
+          <span class="proctor-metric">ANS: <strong id="answeredCounter">00 / {{ "%02d"|format(quiz.questions|length) }}</strong></span>
+        </div>
+      </div>
+
+      <div id="proctorAlert" class="proctor-alert" hidden></div>
+
+      <form
+        method="post"
+        action="{{ url_for('take_quiz', quiz_id=quiz.id) }}"
+        id="takeQuizForm"
+        data-total-questions="{{ quiz.questions|length }}"
+        novalidate
+      >
+        <!-- Hidden Anti-Cheating Telemetry Inputs -->
+        <input type="hidden" name="duration_seconds" id="acDurationInput" value="{{ prev_duration }}" />
+        <input type="hidden" name="tab_switches" id="acTabsInput" value="{{ prev_tabs }}" />
+        <input type="hidden" name="copy_attempts" id="acCopiesInput" value="{{ prev_copies }}" />
+
+        <!-- Student Identification Bar -->
+        <div class="panel-card">
+          <div class="field" style="max-width:460px;">
+            <label class="field__label" for="studentNameInput">{{ t.take_student_label }} *</label>
+            <input
+              id="studentNameInput"
+              type="text"
+              name="student_name"
+              value="{{ student_name }}"
+              placeholder="{{ t.take_student_ph }}"
+              class="field__input"
+              required
+            />
+          </div>
+        </div>
+
+        <!-- Multiple-Choice Questions -->
+        {% for q in quiz.questions %}
+          <article class="take-q-card">
+            <div class="take-q-card__num">/ {{ "%02d"|format(loop.index) }} — {{ t.question_label }}</div>
+            <h2 class="take-q-card__prompt">{{ q.question_text }}</h2>
+
+            <div class="choice-list">
+              {% for key in option_keys %}
+                {% set input_id = "q_" ~ q.id ~ "_" ~ key %}
+                <div class="choice-item">
+                  <input
+                    type="radio"
+                    id="{{ input_id }}"
+                    name="q_{{ q.id }}"
+                    value="{{ key }}"
+                    {% if saved_choices.get(q.id) == key %}checked{% endif %}
+                  />
+                  <label class="choice-label" for="{{ input_id }}">
+                    <span class="choice-key">{{ key }}</span>
+                    <span>{{ q.options[key] }}</span>
+                  </label>
+                </div>
+              {% endfor %}
+            </div>
+          </article>
+        {% endfor %}
+
+        <div style="display:flex;justify-content:flex-end;margin-top:26px;">
+          <button type="submit" class="btn-orange" style="padding:16px 32px;font-size:1rem;">
+            {{ t.take_submit }}
+          </button>
+        </div>
+      </form>
+    </div>
+  </section>
+{% endblock %}

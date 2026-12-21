@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Quiz Factory — AI Assessment &amp; Anti-Cheat Platform</title>
+  <meta name="description" content="Quiz Factory (Group 3) — Create multiple-choice quizzes manually or with AI, detect cheating in real time, save attempts to cloud database, and inspect hardest questions." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Golos+Text:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/static/css/style.css" />
+</head>
+<body>
+  <!-- Sticky Architectural Header -->
+  <header class="site-header">
+    <div class="container navbar">
+      <a href="#/" class="brand" aria-label="Quiz Factory">
+        <span class="brand__stencil">Q<span class="brand__stencil-slash">/</span>F</span>
+        <span class="brand__sub">
+          <span>QUIZ</span>
+          <span>FACTORY</span>
+        </span>
+      </a>
+
+      <nav class="nav-menu" aria-label="Main navigation" id="desktopNav"></nav>
+
+      <div class="nav-controls">
+        <div class="lang-switch" role="group" aria-label="Language switcher">
+          <button type="button" class="lang-switch__btn" id="langBtnRu" style="border:none;cursor:pointer;">RU</button>
+          <button type="button" class="lang-switch__btn" id="langBtnEn" style="border:none;cursor:pointer;">EN</button>
+        </div>
+
+        <a href="#/create" class="btn-pill-dark nav-cta-desktop" id="navCtaBtn">
+          <span>Создать с ИИ</span>
+          <span aria-hidden="true">→</span>
+        </a>
+
+        <button type="button" class="burger-btn" id="burgerBtn" aria-label="Menu" aria-expanded="false">☰</button>
+      </div>
+    </div>
+
+    <div class="mobile-drawer" id="mobileDrawer"></div>
+  </header>
+
+  <div class="container flash-stack" id="flashContainer" hidden></div>
+
+  <main id="appRoot">
+    <div class="container" style="padding:80px 32px;text-align:center;">
+      <p class="mono" style="color:var(--ink-secondary);">LOADING QUIZ FACTORY CLOUD DATABASE...</p>
+    </div>
+  </main>
+
+  <!-- Section / 04 — Real-World Impact & Geometric Orange Polygon CTA -->
+  <section class="impact-band" id="footerImpact"></section>
+
+  <!-- Minimalist Architectural Footer -->
+  <footer class="site-footer" id="siteFooter"></footer>
+
+  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
+  <script src="/firebase-config.js"></script>
+  <script src="/cloud-app.js"></script>
+</body>
+</html>

@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="{{ lang }}">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>{% block title %}Quiz Factory — Precision Assessment Platform{% endblock %}</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Golos+Text:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}" />
+</head>
+<body>
+  <!-- Sticky Architectural Header -->
+  <header class="site-header">
+    <div class="container navbar">
+      <a href="{{ url_for('index') }}" class="brand" aria-label="Quiz Factory">
+        <span class="brand__stencil">Q<span class="brand__stencil-slash">/</span>F</span>
+        <span class="brand__sub">
+          <span>{{ t.brand_sub_1 }}</span>
+          <span>{{ t.brand_sub_2 }}</span>
+        </span>
+      </a>
+
+      <nav class="nav-menu" aria-label="Main navigation">
+        <a href="{{ url_for('index') }}#catalog" class="nav-link">{{ t.nav_catalog }}</a>
+        <a href="{{ url_for('create_quiz') }}" class="nav-link {% if request.endpoint == 'create_quiz' %}is-active{% endif %}">{{ t.nav_create }}</a>
+        <a href="{{ url_for('index') }}#analytics" class="nav-link">{{ t.nav_analytics }}</a>
+        <a href="{{ url_for('index') }}#results" class="nav-link">{{ t.nav_results }}</a>
+      </nav>
+
+      <div class="nav-controls">
+        <!-- Bilingual Switcher (RU | EN) -->
+        <div class="lang-switch" role="group" aria-label="Language switcher">
+          <a href="{{ url_for('switch_language', lang_code='ru') }}" class="lang-switch__btn {% if lang == 'ru' %}is-active{% endif %}">RU</a>
+          <a href="{{ url_for('switch_language', lang_code='en') }}" class="lang-switch__btn {% if lang == 'en' %}is-active{% endif %}">EN</a>
+        </div>
+
+        <a href="{{ url_for('create_quiz') }}" class="btn-pill-dark nav-cta-desktop">
+          <span>{{ t.nav_cta }}</span>
+          <span aria-hidden="true">→</span>
+        </a>
+
+        <button type="button" class="burger-btn" id="burgerBtn" aria-label="Menu" aria-expanded="false">☰</button>
+      </div>
+    </div>
+
+    <!-- Mobile Navigation Drawer -->
+    <div class="mobile-drawer" id="mobileDrawer">
+      <a href="{{ url_for('index') }}#catalog" class="nav-link">{{ t.nav_catalog }}</a>
+      <a href="{{ url_for('create_quiz') }}" class="nav-link">{{ t.nav_create }}</a>
+      <a href="{{ url_for('index') }}#analytics" class="nav-link">{{ t.nav_analytics }}</a>
+      <a href="{{ url_for('index') }}#results" class="nav-link">{{ t.nav_results }}</a>
+      <a href="{{ url_for('create_quiz') }}" class="btn-solid-dark" style="margin-top:6px;">{{ t.nav_cta }} →</a>
+    </div>
+  </header>
+
+  <!-- Global Flash Messages / Error Handling Feedback -->
+  {% with messages = get_flashed_messages(with_categories=true) %}
+    {% if messages %}
+      <div class="container flash-stack">
+        {% for category, msg in messages %}
+          <div class="alert {% if category == 'error' %}alert--error{% else %}alert--success{% endif %}" role="alert">
+            <span>{{ msg }}</span>
+            <span class="mono" style="font-size:0.75rem;">{% if category == 'error' %}[INPUT CHECK]{% else %}[SQLITE OK]{% endif %}</span>
+          </div>
+        {% endfor %}
+      </div>
+    {% endif %}
+  {% endwith %}
+
+  <main>
+    {% block content %}{% endblock %}
+  </main>
+
+  <!-- Section / 04 — Real-World Impact & Geometric Orange Polygon CTA -->
+  <section class="impact-band">
+    <div class="impact__arch">
+      <div class="impact__arch-tag">
+        {{ t.sec4_left }}<span class="impact__arch-slash">/</span>
+      </div>
+      <div class="mono" style="font-size:0.68rem;color:rgba(255,255,255,0.55);position:relative;z-index:1;">
+        GROUP 03 // QUIZ FACTORY
+      </div>
+    </div>
+
+    <div class="impact__center">
+      <div class="kicker">
+        <span class="kicker__num">/ 04</span>
+        <span>{{ t.sec4_kicker }}</span>
+      </div>
+      <h2 class="display-title impact__title">
+        {{ t.sec4_h2_1 }}<br />
+        {{ t.sec4_h2_2 }}
+        <span class="display-title__muted">{{ t.sec4_h2_3 }}</span>
+      </h2>
+      <p class="impact__desc">{{ t.sec4_desc }}</p>
+      <div>
+        <a href="{{ url_for('index') }}#analytics" class="btn-outline">
+          <span>{{ t.sec4_btn }}</span>
+          <span aria-hidden="true">&gt;</span>
+        </a>
+      </div>
+    </div>
+
+    <a href="{{ url_for('create_quiz') }}" class="impact__orange">
+      <span class="impact__orange-cross" aria-hidden="true">+</span>
+      <div class="impact__orange-title">
+        {{ t.sec4_orange_1 }}<br />
+        {{ t.sec4_orange_2 }}<br />
+        {{ t.sec4_orange_3 }}
+      </div>
+      <span class="impact__orange-circle" aria-hidden="true">→</span>
+    </a>
+  </section>
+
+  <!-- Minimalist Architectural Footer -->
+  <footer class="site-footer">
+    <div class="container footer__grid">
+      <div>
+        <a href="{{ url_for('index') }}" class="brand">
+          <span class="brand__stencil">Q<span class="brand__stencil-slash">/</span>F</span>
+          <span class="brand__sub">
+            <span>{{ t.brand_sub_1 }}</span>
+            <span>{{ t.brand_sub_2 }}</span>
+          </span>
+        </a>
+      </div>
+
+      <ul class="footer__links">
+        <li><a href="{{ url_for('index') }}#catalog">{{ t.nav_catalog }}</a></li>
+        <li><a href="{{ url_for('create_quiz') }}">{{ t.nav_create }}</a></li>
+        <li><a href="{{ url_for('index') }}#analytics">{{ t.nav_analytics }}</a></li>
+        <li><a href="{{ url_for('index') }}#results">{{ t.nav_results }}</a></li>
+      </ul>
+
+      <div>
+        <div class="footer__meta-title">{{ t.footer_follow }}</div>
+        <div class="footer__badges">
+          <span class="tech-tag">Python 3</span>
+          <span class="tech-tag">Flask</span>
+          <span class="tech-tag">SQLite 3</span>
+          <span class="tech-tag">OOP</span>
+        </div>
+        <p class="footer__copy">{{ t.footer_rights }}</p>
+      </div>
+    </div>
+  </footer>
+
+  <script src="{{ url_for('static', filename='js/main.js') }}"></script>
+</body>
+</html>

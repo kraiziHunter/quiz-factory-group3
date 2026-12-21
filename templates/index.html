@@ -1,0 +1,376 @@
+{% extends "base.html" %}
+
+{% block content %}
+  <!-- ======================================================================
+       SECTION / 01 — HERO (CONCRETE MONOLITH & TAUT VERMILION CABLES)
+       ====================================================================== -->
+  <section class="hero arch-grid">
+    <div class="container hero__grid">
+      <div class="hero__left">
+        <div class="hero__eyebrow-row">
+          <span class="hero__eyebrow-text">{{ t.hero_eyebrow }}</span>
+          <span class="hero__eyebrow-line" aria-hidden="true"></span>
+          <span class="hero__eyebrow-num">/ 01</span>
+        </div>
+
+        <h1 class="display-title hero__title">
+          {{ t.hero_h1_line1 }}<br />
+          {{ t.hero_h1_line2 }}
+          <span class="display-title__muted">{{ t.hero_h1_line3 }}</span>
+        </h1>
+
+        <p class="hero__desc">{{ t.hero_desc }}</p>
+
+        <div class="hero__actions">
+          <a href="#catalog" class="btn-solid-dark">
+            <span>{{ t.hero_btn_explore }}</span>
+            <span aria-hidden="true">↗</span>
+          </a>
+
+          <a href="{{ url_for('create_quiz') }}" class="circle-action">
+            <span class="circle-icon" aria-hidden="true">+</span>
+            <span>{{ t.hero_btn_create }}</span>
+          </a>
+        </div>
+
+        <div class="hero__trust">
+          <div class="hero__avatars" aria-hidden="true">
+            <span class="hero__avatar">PY</span>
+            <span class="hero__avatar">DB</span>
+            <span class="hero__avatar hero__avatar--orange">QF</span>
+          </div>
+          <span class="hero__trust-label">{{ t.hero_trusted }}</span>
+        </div>
+      </div>
+
+      <div class="hero__visual">
+        <div class="hero__scroll-indicator" aria-hidden="true">
+          <span class="hero__scroll-text">{{ t.hero_scroll }}</span>
+          <span class="hero__scroll-line"></span>
+          <span class="hero__scroll-dot"></span>
+        </div>
+
+        <div class="hero__cube-frame">
+          <img
+            src="{{ url_for('static', filename='img/hero-cube.jpg') }}"
+            alt="Concrete monolith held by industrial tension cables"
+            class="hero__cube-img"
+          />
+          <span class="hero__stamp-tag">{ QF }</span>
+        </div>
+
+        <div class="hero__corner-note" aria-hidden="true">
+          {{ t.hero_corner_note }}
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ======================================================================
+       SECTION / 02 — PRECISION BAND (DARK GEAR + LIVE SQLITE METRICS)
+       ====================================================================== -->
+  <section class="precision-band">
+    <div class="container precision__grid">
+      <div class="precision__left">
+        <div class="kicker kicker--dark">
+          <span class="kicker__num">/ 02</span>
+          <span>{{ t.sec2_kicker }}</span>
+        </div>
+
+        <h2 class="display-title precision__title">
+          {{ t.sec2_h2_1 }}<br />
+          {{ t.sec2_h2_2 }}<br />
+          {{ t.sec2_h2_3 }}
+        </h2>
+
+        <div class="precision__bullets">
+          <p>{{ t.sec2_p1 }}</p>
+          <p>{{ t.sec2_p2 }}</p>
+          <p>{{ t.sec2_p3 }}</p>
+        </div>
+
+        <a href="#analytics" class="precision__link">
+          <span>{{ t.sec2_link }}</span>
+          <span aria-hidden="true">→</span>
+        </a>
+      </div>
+
+      <div class="precision__center">
+        <img
+          src="{{ url_for('static', filename='img/precision-gear.jpg') }}"
+          alt="Precision industrial steel gear"
+          class="precision__gear-img"
+        />
+        <div class="precision__coords" aria-hidden="true">
+          42.874° N<br />
+          74.569° E _
+        </div>
+      </div>
+
+      <div class="precision__stats">
+        <div class="stat-row">
+          <div>
+            <div class="stat-row__val">{{ metrics.quizzes_count }}</div>
+            <div class="stat-row__label">{{ t.stat_quizzes }}</div>
+          </div>
+          <span class="stat-row__dash">—</span>
+        </div>
+
+        <div class="stat-row">
+          <div>
+            <div class="stat-row__val">{{ metrics.questions_count }}</div>
+            <div class="stat-row__label">{{ t.stat_questions }}</div>
+          </div>
+          <span class="stat-row__dash">—</span>
+        </div>
+
+        <div class="stat-row">
+          <div>
+            <div class="stat-row__val">{{ metrics.avg_accuracy }}%</div>
+            <div class="stat-row__label">{{ t.stat_accuracy }}</div>
+          </div>
+          <span class="stat-row__dash">—</span>
+        </div>
+
+        <div class="stat-row">
+          <div>
+            <div class="stat-row__val">{{ metrics.attempts_count }}</div>
+            <div class="stat-row__label">{{ t.stat_attempts }}</div>
+          </div>
+          <span class="stat-row__dash">—</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ======================================================================
+       SECTION / 03 — QUIZ CATALOG (NUMBERED ARCHITECTURAL CARDS)
+       ====================================================================== -->
+  <section class="catalog-section arch-grid" id="catalog">
+    <div class="container catalog__layout">
+      <div class="catalog__intro">
+        <div class="kicker">
+          <span class="kicker__num">/ 03</span>
+          <span>{{ t.sec3_kicker }}</span>
+        </div>
+
+        <h2 class="display-title catalog__title">
+          {{ t.sec3_h2_1 }}<br />
+          {{ t.sec3_h2_2 }}<br />
+          {{ t.sec3_h2_3 }}
+        </h2>
+
+        <p class="catalog__desc">{{ t.sec3_desc }}</p>
+
+        <!-- Search & Category Filter Form -->
+        <form method="get" action="{{ url_for('index') }}#catalog" class="filter-box">
+          <select name="category" class="filter-box__select" aria-label="{{ t.field_category }}">
+            <option value="all" {% if selected_category == 'all' %}selected{% endif %}>{{ t.filter_all }}</option>
+            {% for cat in categories %}
+              <option value="{{ cat }}" {% if selected_category == cat %}selected{% endif %}>{{ cat }}</option>
+            {% endfor %}
+          </select>
+          <div class="filter-box__row">
+            <input
+              type="text"
+              name="q"
+              value="{{ search_query }}"
+              placeholder="{{ t.search_placeholder }}"
+              class="filter-box__input"
+            />
+            <button type="submit" class="btn-solid-dark" style="padding:10px 16px;">{{ t.search_btn }}</button>
+          </div>
+        </form>
+
+        <a href="{{ url_for('create_quiz') }}" class="btn-outline">
+          <span>{{ t.sec3_btn_all }}</span>
+          <span aria-hidden="true">↗</span>
+        </a>
+      </div>
+
+      <div>
+        {% if quizzes %}
+          <div class="quiz-cards-grid">
+            {% for q in quizzes %}
+              <article class="quiz-card">
+                <div>
+                  <div class="quiz-card__top">
+                    <span class="quiz-card__index">{{ "%02d"|format(loop.index) }}</span>
+                    <span class="quiz-card__plus" aria-hidden="true">+</span>
+                  </div>
+
+                  <span class="quiz-card__cat">{{ q.category }}</span>
+                  <h3 class="quiz-card__title">{{ q.title }}</h3>
+                  <p class="quiz-card__desc">{{ q.description }}</p>
+
+                  <div class="quiz-card__meta">
+                    <span class="meta-pill">{{ q.question_count }} {{ t.card_questions }}</span>
+                    <span class="meta-pill">{{ q.attempt_count }} {{ t.card_attempts }}</span>
+                    <span class="meta-pill">{{ q.avg_score }}% {{ t.card_avg }}</span>
+                  </div>
+                </div>
+
+                <div class="quiz-card__actions">
+                  <a href="{{ url_for('take_quiz', quiz_id=q.id) }}" class="quiz-card__take">
+                    <span class="quiz-card__circle" aria-hidden="true">→</span>
+                    <span>{{ t.card_take }}</span>
+                  </a>
+
+                  <a href="{{ url_for('quiz_results', quiz_id=q.id) }}" class="quiz-card__results-link">
+                    {{ t.card_results }} ({{ q.attempt_count }})
+                  </a>
+                </div>
+              </article>
+            {% endfor %}
+          </div>
+        {% else %}
+          <div class="panel-card" style="text-align:center;padding:44px;">
+            <p style="color:var(--ink-secondary);margin-bottom:16px;">{{ t.empty_quizzes }}</p>
+            <a href="{{ url_for('create_quiz') }}" class="btn-solid-dark">{{ t.nav_create }} →</a>
+          </div>
+        {% endif %}
+      </div>
+    </div>
+  </section>
+
+  <!-- ======================================================================
+       ERROR TELEMETRY — QUESTIONS STUDENTS GET WRONG MOST OFTEN
+       ====================================================================== -->
+  <section class="data-section" id="analytics">
+    <div class="container">
+      <div class="section-head">
+        <div>
+          <div class="kicker">
+            <span class="kicker__num">/ 03.A</span>
+            <span>{{ t.hard_kicker }}</span>
+          </div>
+          <h2 class="section-head__title">{{ t.hard_title }}</h2>
+        </div>
+        <p class="section-head__desc">{{ t.hard_desc }}</p>
+      </div>
+
+      <div class="table-wrap">
+        <table class="arch-table">
+          <thead>
+            <tr>
+              <th>{{ t.col_rank }}</th>
+              <th>{{ t.col_question }}</th>
+              <th>{{ t.col_correct }}</th>
+              <th>{{ t.col_wrong_count }}</th>
+              <th>{{ t.col_wrong_rate }}</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for item in hardest_questions %}
+              <tr>
+                <td class="mono" style="font-weight:700;color:var(--ink-muted);">
+                  {{ "%02d"|format(loop.index) }}
+                </td>
+                <td>
+                  <div class="q-cell__title">{{ item.question_text }}</div>
+                  <div class="q-cell__sub">
+                    <a href="{{ url_for('quiz_results', quiz_id=item.quiz_id) }}" style="text-decoration:underline;">
+                      {{ item.quiz_title }}
+                    </a>
+                  </div>
+                </td>
+                <td>
+                  <span class="mono" style="font-weight:700;color:var(--ok);">[{{ item.correct_option }}]</span>
+                  <span style="font-size:0.84rem;color:var(--ink-secondary);">{{ item.correct_text }}</span>
+                </td>
+                <td class="mono">
+                  <strong>{{ item.wrong_answers }}</strong> / {{ item.total_answers }}
+                </td>
+                <td class="rate-cell">
+                  <div class="rate-bar">
+                    <div class="rate-bar__track">
+                      <div
+                        class="rate-bar__fill rate-bar__fill--{{ item.difficulty }}"
+                        style="width: {{ item.wrong_rate }}%;"
+                      ></div>
+                    </div>
+                    <span class="rate-bar__num">{{ item.wrong_rate }}%</span>
+                  </div>
+                </td>
+              </tr>
+            {% else %}
+              <tr>
+                <td colspan="5" style="text-align:center;color:var(--ink-muted);">{{ t.no_attempts }}</td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- ======================================================================
+       DATABASE LEDGER — RECENT SAVED ATTEMPTS ACROSS ALL QUIZZES
+       ====================================================================== -->
+  <section class="data-section data-section--alt" id="results">
+    <div class="container">
+      <div class="section-head">
+        <div>
+          <div class="kicker">
+            <span class="kicker__num">/ 03.B</span>
+            <span>{{ t.recent_kicker }}</span>
+          </div>
+          <h2 class="section-head__title">{{ t.recent_title }}</h2>
+        </div>
+      </div>
+
+      <div class="table-wrap">
+        <table class="arch-table">
+          <thead>
+            <tr>
+              <th>{{ t.col_student }}</th>
+              <th>{{ t.col_quiz }}</th>
+              <th>{{ t.col_score }}</th>
+              <th>{{ t.col_percent }}</th>
+              <th>{{ t.col_integrity }}</th>
+              <th>{{ t.col_date }}</th>
+              <th>{{ t.col_action }}</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for att in recent_attempts %}
+              <tr>
+                <td style="font-weight:700;">{{ att.student_name }}</td>
+                <td>
+                  <a href="{{ url_for('quiz_results', quiz_id=att.quiz_id) }}" style="text-decoration:underline;">
+                    {{ att.quiz_title }}
+                  </a>
+                </td>
+                <td class="mono">{{ att.score }} / {{ att.total_questions }}</td>
+                <td>
+                  <span class="score-pill {% if att.percentage >= 75 %}score-pill--high{% elif att.percentage >= 50 %}score-pill--mid{% else %}score-pill--low{% endif %}">
+                    {{ att.percentage }}%
+                  </span>
+                </td>
+                <td>
+                  {% if att.cheat_status == 'cheating' %}
+                    <span class="cheat-badge cheat-badge--cheating" title="{{ att.cheat_reasons }}">{{ t.cheat_cheating }}</span>
+                  {% elif att.cheat_status == 'suspicious' %}
+                    <span class="cheat-badge cheat-badge--suspicious" title="{{ att.cheat_reasons }}">{{ t.cheat_suspicious }}</span>
+                  {% else %}
+                    <span class="cheat-badge cheat-badge--clean" title="{{ att.cheat_reasons }}">{{ t.cheat_clean }}</span>
+                  {% endif %}
+                </td>
+                <td class="mono" style="font-size:0.78rem;color:var(--ink-secondary);">{{ att.submitted_at }}</td>
+                <td>
+                  <a href="{{ url_for('attempt_detail', attempt_id=att.id) }}" class="quiz-card__results-link">
+                    {{ t.view_detail }} →
+                  </a>
+                </td>
+              </tr>
+            {% else %}
+              <tr>
+                <td colspan="7" style="text-align:center;color:var(--ink-muted);">{{ t.no_attempts }}</td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+{% endblock %}

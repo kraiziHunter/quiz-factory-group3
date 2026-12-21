@@ -1,0 +1,233 @@
+{% extends "base.html" %}
+{% block title %}{{ t.nav_create }} — Quiz Factory{% endblock %}
+
+{% block content %}
+  <section class="page-shell arch-grid">
+    <div class="container">
+      <div class="page-header">
+        <div>
+          <div class="kicker">
+            <span class="kicker__num">/ AI STUDIO</span>
+            <span>{{ t.create_kicker }}</span>
+          </div>
+          <h1 class="display-title page-header__title">
+            {{ t.create_title_1 }}
+            <span class="display-title__muted">{{ t.create_title_2 }}</span>
+          </h1>
+          <p class="page-header__sub">{{ t.create_subtitle }}</p>
+        </div>
+        <a href="{{ url_for('index') }}" class="btn-outline">{{ t.btn_back }}</a>
+      </div>
+
+      <!-- ==================================================================
+           AI QUIZ GENERATOR STUDIO PANEL
+           ================================================================== -->
+      <div class="ai-studio-panel">
+        <div class="ai-studio-panel__head">
+          <span class="ai-studio-badge">⚡ {{ t.ai_badge }}</span>
+          <span class="mono" style="font-size:0.72rem;color:rgba(255,255,255,0.5);">NO API KEY LEAKS • SAFE ENGINE</span>
+        </div>
+        <h2 style="font-size:1.35rem;font-weight:700;margin-bottom:6px;">{{ t.ai_title }}</h2>
+        <p style="font-size:0.88rem;color:rgba(255,255,255,0.72);max-width:740px;">{{ t.ai_desc }}</p>
+
+        <!-- Quick Topic Chips -->
+        <div class="ai-chips">
+          <button type="button" class="ai-chip" data-ai-topic="{{ t.ai_chip_python }}">{{ t.ai_chip_python }}</button>
+          <button type="button" class="ai-chip" data-ai-topic="{{ t.ai_chip_sql }}">{{ t.ai_chip_sql }}</button>
+          <button type="button" class="ai-chip" data-ai-topic="{{ t.ai_chip_sec }}">{{ t.ai_chip_sec }}</button>
+          <button type="button" class="ai-chip" data-ai-topic="{{ t.ai_chip_algo }}">{{ t.ai_chip_algo }}</button>
+        </div>
+
+        <div class="form-grid-2">
+          <div class="field">
+            <label class="field__label" for="aiTopicInput">{{ t.ai_topic_label }}</label>
+            <input
+              id="aiTopicInput"
+              type="text"
+              class="field__input"
+              placeholder="{{ t.ai_topic_ph }}"
+            />
+          </div>
+
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;">
+            <div class="field">
+              <label class="field__label" for="aiCountSelect">{{ t.ai_count_label }}</label>
+              <select id="aiCountSelect" class="field__select">
+                <option value="3">3</option>
+                <option value="4" selected>4</option>
+                <option value="5">5</option>
+                <option value="6">6</option>
+              </select>
+            </div>
+
+            <div class="field">
+              <label class="field__label" for="aiDiffSelect">{{ t.ai_diff_label }}</label>
+              <select id="aiDiffSelect" class="field__select">
+                <option value="junior">Junior</option>
+                <option value="middle" selected>Middle</option>
+                <option value="senior">Senior</option>
+              </select>
+            </div>
+          </div>
+        </div>
+
+        <div class="field" style="margin-bottom:16px;">
+          <label class="field__label" for="aiNotesInput">{{ t.ai_notes_label }}</label>
+          <textarea
+            id="aiNotesInput"
+            class="field__textarea"
+            placeholder="{{ t.ai_notes_ph }}"
+          ></textarea>
+        </div>
+
+        <button
+          type="button"
+          class="btn-orange"
+          id="aiGenerateBtn"
+          data-loading-text="{{ t.ai_btn_loading }}"
+          data-ready-text="{{ t.ai_status_ready }}"
+        >
+          {{ t.ai_btn_generate }}
+        </button>
+
+        <div id="aiStatusBox" class="ai-status-msg" hidden></div>
+      </div>
+
+      <!-- ==================================================================
+           QUIZ FORM (POPULATED BY AI OR EDITED MANUALLY)
+           ================================================================== -->
+      <form method="post" action="{{ url_for('create_quiz') }}" novalidate>
+        <div class="panel-card">
+          <div class="form-grid-2">
+            <div class="field">
+              <label class="field__label" for="quizTitle">{{ t.field_title }} *</label>
+              <input
+                id="quizTitle"
+                type="text"
+                name="title"
+                value="{{ draft.title }}"
+                placeholder="{{ t.field_title_ph }}"
+                class="field__input"
+                required
+              />
+            </div>
+
+            <div class="field">
+              <label class="field__label" for="quizCategory">{{ t.field_category }}</label>
+              <select id="quizCategory" name="category" class="field__select">
+                {% for cat in categories %}
+                  <option value="{{ cat }}" {% if draft.category == cat %}selected{% endif %}>{{ cat }}</option>
+                {% endfor %}
+              </select>
+            </div>
+          </div>
+
+          <div class="form-grid-2">
+            <div class="field">
+              <label class="field__label" for="quizAuthor">{{ t.field_author }} *</label>
+              <input
+                id="quizAuthor"
+                type="text"
+                name="author"
+                value="{{ draft.author }}"
+                placeholder="{{ t.field_author_ph }}"
+                class="field__input"
+                required
+              />
+            </div>
+
+            <div class="field">
+              <label class="field__label" for="quizDesc">{{ t.field_desc }}</label>
+              <input
+                id="quizDesc"
+                type="text"
+                name="description"
+                value="{{ draft.description }}"
+                placeholder="{{ t.field_desc_ph }}"
+                class="field__input"
+              />
+            </div>
+          </div>
+        </div>
+
+        <div class="panel-card">
+          <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:20px;flex-wrap:wrap;gap:12px;">
+            <h2 style="font-size:1.3rem;font-weight:700;">{{ t.questions_heading }}</h2>
+            <button type="button" class="btn-outline" id="addQuestionBtn">{{ t.btn_add_q }}</button>
+          </div>
+
+          <div
+            id="questionsContainer"
+            data-question-label="{{ t.question_label }}"
+            data-question-ph="{{ t.question_ph }}"
+            data-option-ph="{{ t.option_ph }}"
+            data-correct-label="{{ t.correct_label }}"
+            data-remove-label="{{ t.btn_remove_q }}"
+          >
+            {% for q in draft.questions %}
+              <div class="q-builder-card">
+                <div class="q-builder-card__head">
+                  <span class="q-builder-card__num">/ {{ "%02d"|format(loop.index) }} — {{ t.question_label }}</span>
+                  <button
+                    type="button"
+                    class="btn-outline js-remove-question"
+                    style="padding:6px 12px;font-size:0.78rem;"
+                    {% if draft.questions|length <= 1 %}hidden{% endif %}
+                  >
+                    ✕ {{ t.btn_remove_q }}
+                  </button>
+                </div>
+
+                <div class="field">
+                  <input
+                    type="text"
+                    name="question_text"
+                    value="{{ q.text }}"
+                    class="field__input"
+                    placeholder="{{ t.question_ph }}"
+                    required
+                  />
+                </div>
+
+                <div class="options-grid-2">
+                  {% for key in option_keys %}
+                    <div class="opt-input-wrap">
+                      <span class="opt-badge">{{ key }}</span>
+                      <input
+                        type="text"
+                        name="option_{{ key|lower }}"
+                        value="{{ q[key] }}"
+                        class="field__input"
+                        placeholder="{{ t.option_ph }} {{ key }}"
+                        required
+                      />
+                    </div>
+                  {% endfor %}
+                </div>
+
+                <div class="q-builder-card__footer">
+                  <label class="field__label">{{ t.correct_label }}:</label>
+                  <select name="correct_option" class="field__select" style="max-width:140px;padding:8px 12px;">
+                    {% for key in option_keys %}
+                      <option value="{{ key }}" {% if q.correct == key %}selected{% endif %}>{{ key }}</option>
+                    {% endfor %}
+                  </select>
+                </div>
+              </div>
+            {% endfor %}
+          </div>
+
+          <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:14px;margin-top:24px;">
+            <button type="button" class="btn-outline" onclick="document.getElementById('addQuestionBtn').click()">
+              {{ t.btn_add_q }}
+            </button>
+            <button type="submit" class="btn-orange">
+              <span>{{ t.btn_publish }}</span>
+              <span aria-hidden="true">→</span>
+            </button>
+          </div>
+        </div>
+      </form>
+    </div>
+  </section>
+{% endblock %}

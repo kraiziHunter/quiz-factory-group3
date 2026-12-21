@@ -1,0 +1,139 @@
+{% extends "base.html" %}
+{% block title %}{{ quiz.title }} — {{ t.card_results }}{% endblock %}
+
+{% block content %}
+  <section class="page-shell arch-grid">
+    <div class="container">
+      <div class="page-header">
+        <div>
+          <div class="kicker">
+            <span class="kicker__num">/ QUIZ #{{ "%02d"|format(quiz.id) }}</span>
+            <span>{{ t.qres_kicker }} • {{ quiz.category }}</span>
+          </div>
+          <h1 class="display-title page-header__title">{{ quiz.title }}</h1>
+          <p class="page-header__sub">{{ quiz.description }}</p>
+        </div>
+
+        <div style="display:flex;gap:10px;flex-wrap:wrap;">
+          <a href="{{ url_for('take_quiz', quiz_id=quiz.id) }}" class="btn-orange">{{ t.card_take }} →</a>
+          <a href="{{ url_for('index') }}#catalog" class="btn-outline">{{ t.btn_back }}</a>
+        </div>
+      </div>
+
+      <!-- Summary KPIs -->
+      <div class="kpi-grid">
+        <div class="kpi-box">
+          <div class="kpi-box__label">{{ t.kpi_attempts }}</div>
+          <div class="kpi-box__val">{{ summary.attempt_count }}</div>
+        </div>
+        <div class="kpi-box">
+          <div class="kpi-box__label">{{ t.kpi_avg }}</div>
+          <div class="kpi-box__val">{{ summary.avg_percentage }}%</div>
+        </div>
+        <div class="kpi-box">
+          <div class="kpi-box__label">{{ t.kpi_best }}</div>
+          <div class="kpi-box__val">{{ summary.best_percentage }}%</div>
+        </div>
+        <div class="kpi-box">
+          <div class="kpi-box__label">{{ t.kpi_flagged }}</div>
+          <div class="kpi-box__val" style="color:var(--orange);">{{ summary.flagged_count }}</div>
+        </div>
+      </div>
+
+      <!-- Hardest Questions for This Quiz -->
+      <div style="margin-bottom:44px;">
+        <h2 style="font-size:1.35rem;font-weight:700;margin-bottom:16px;">{{ t.qres_hardest_title }}</h2>
+        <div class="table-wrap">
+          <table class="arch-table">
+            <thead>
+              <tr>
+                <th>{{ t.col_rank }}</th>
+                <th>{{ t.col_question }}</th>
+                <th>{{ t.col_correct }}</th>
+                <th>{{ t.col_wrong_count }}</th>
+                <th>{{ t.col_wrong_rate }}</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for item in hardest_questions %}
+                <tr>
+                  <td class="mono" style="font-weight:700;color:var(--ink-muted);">{{ "%02d"|format(loop.index) }}</td>
+                  <td style="font-weight:600;">{{ item.question_text }}</td>
+                  <td>
+                    <span class="mono" style="font-weight:700;color:var(--ok);">[{{ item.correct_option }}]</span>
+                    {{ item.correct_text }}
+                  </td>
+                  <td class="mono"><strong>{{ item.wrong_answers }}</strong> / {{ item.total_answers }}</td>
+                  <td class="rate-cell">
+                    <div class="rate-bar">
+                      <div class="rate-bar__track">
+                        <div class="rate-bar__fill rate-bar__fill--{{ item.difficulty }}" style="width: {{ item.wrong_rate }}%;"></div>
+                      </div>
+                      <span class="rate-bar__num">{{ item.wrong_rate }}%</span>
+                    </div>
+                  </td>
+                </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Complete Saved Results Table for This Quiz (with Anti-Cheat Detection) -->
+      <div>
+        <h2 style="font-size:1.35rem;font-weight:700;margin-bottom:16px;">{{ t.qres_attempts_title }}</h2>
+        <div class="table-wrap">
+          <table class="arch-table">
+            <thead>
+              <tr>
+                <th>#</th>
+                <th>{{ t.col_student }}</th>
+                <th>{{ t.col_score }}</th>
+                <th>{{ t.col_percent }}</th>
+                <th>{{ t.col_integrity }}</th>
+                <th>{{ t.col_date }}</th>
+                <th>{{ t.col_action }}</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for att in attempts %}
+                <tr>
+                  <td class="mono" style="color:var(--ink-muted);">{{ att.id }}</td>
+                  <td style="font-weight:700;">{{ att.student_name }}</td>
+                  <td class="mono">{{ att.score }} / {{ att.total_questions }}</td>
+                  <td>
+                    <span class="score-pill {% if att.percentage >= 75 %}score-pill--high{% elif att.percentage >= 50 %}score-pill--mid{% else %}score-pill--low{% endif %}">
+                      {{ att.percentage }}%
+                    </span>
+                  </td>
+                  <td>
+                    {% if att.cheat_status == 'cheating' %}
+                      <span class="cheat-badge cheat-badge--cheating" title="{{ att.cheat_reasons }}">{{ t.cheat_cheating }}</span>
+                    {% elif att.cheat_status == 'suspicious' %}
+                      <span class="cheat-badge cheat-badge--suspicious" title="{{ att.cheat_reasons }}">{{ t.cheat_suspicious }}</span>
+                    {% else %}
+                      <span class="cheat-badge cheat-badge--clean" title="{{ att.cheat_reasons }}">{{ t.cheat_clean }}</span>
+                    {% endif %}
+                    <div class="mono" style="font-size:0.68rem;color:var(--ink-muted);margin-top:3px;">
+                      {{ att.duration_seconds }}s • tabs:{{ att.tab_switches }} • copy:{{ att.copy_attempts }}
+                    </div>
+                  </td>
+                  <td class="mono" style="font-size:0.78rem;color:var(--ink-secondary);">{{ att.submitted_at }}</td>
+                  <td>
+                    <a href="{{ url_for('attempt_detail', attempt_id=att.id) }}" class="quiz-card__results-link">
+                      {{ t.view_detail }} →
+                    </a>
+                  </td>
+                </tr>
+              {% else %}
+                <tr>
+                  <td colspan="7" style="text-align:center;color:var(--ink-muted);padding:28px;">{{ t.no_attempts }}</td>
+                </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </section>
+{% endblock %}

@@ -1,0 +1,148 @@
+rules_version = '2';
+
+// ===============================================================
+// Assumed Data Model (Quiz Factory — Group 3 Public Assessment App)
+// ===============================================================
+//
+// Collection: quizzes
+// Document ID: auto-generated or seeded slug
+// Fields (all immutable after creation; contains NO PII — invented names only):
+//   - title: string (required, 3..120 chars)
+//   - category: string (required, 2..60 chars)
+//   - description: string (required, 1..400 chars)
+//   - author: string (required, 2..80 chars, invented teacher alias)
+//   - questions: list (required, 1..25 question maps)
+//   - question_count: int (required, 1..25)
+//   - created_at_str: string (required, 5..30 chars)
+//   - created_at: timestamp (required)
+//
+// Collection: attempts
+// Document ID: auto-generated or seeded slug
+// Fields (all immutable after creation; contains NO PII — invented nicknames only):
+//   - quiz_id: string (required, 1..100 chars, FK -> quizzes/{quizId})
+//   - quiz_title: string (required, 1..120 chars)
+//   - quiz_category: string (required, 1..60 chars)
+//   - student_name: string (required, 2..60 chars, invented student nickname)
+//   - score: int (required, >= 0)
+//   - total_questions: int (required, 1..25)
+//   - percentage: number (required, 0..100)
+//   - duration_seconds: int (required, >= 0)
+//   - tab_switches: int (required, >= 0)
+//   - copy_attempts: int (required, >= 0)
+//   - cheat_score: int (required, 0..100)
+//   - cheat_status: string (required, in ['clean', 'suspicious', 'cheating'])
+//   - cheat_reasons: string (required, 1..400 chars)
+//   - answers: list (required, 1..25 per-question breakdown maps)
+//   - submitted_at_str: string (required, 5..30 chars)
+//   - created_at: timestamp (required)
+// ===============================================================
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function hasRequiredFields(data, fields) {
+      return data.keys().hasAll(fields);
+    }
+
+    function hasOnlyAllowedFields(data, fields) {
+      return data.keys().hasOnly(fields);
+    }
+
+    function validStr(val, minLen, maxLen) {
+      return val is string && val.size() >= minLen && val.size() <= maxLen;
+    }
+
+    function isValidQuiz(data) {
+      let allowed = [
+        'title',
+        'category',
+        'description',
+        'author',
+        'questions',
+        'question_count',
+        'created_at_str',
+        'created_at'
+      ];
+      return hasRequiredFields(data, allowed)
+        && hasOnlyAllowedFields(data, allowed)
+        && validStr(data.title, 3, 120)
+        && validStr(data.category, 2, 60)
+        && validStr(data.description, 1, 400)
+        && validStr(data.author, 2, 80)
+        && data.questions is list
+        && data.questions.size() >= 1
+        && data.questions.size() <= 25
+        && data.question_count is int
+        && data.question_count == data.questions.size()
+        && validStr(data.created_at_str, 5, 30)
+        && data.created_at is timestamp;
+    }
+
+    function isValidAttempt(data) {
+      let allowed = [
+        'quiz_id',
+        'quiz_title',
+        'quiz_category',
+        'student_name',
+        'score',
+        'total_questions',
+        'percentage',
+        'duration_seconds',
+        'tab_switches',
+        'copy_attempts',
+        'cheat_score',
+        'cheat_status',
+        'cheat_reasons',
+        'answers',
+        'submitted_at_str',
+        'created_at'
+      ];
+      return hasRequiredFields(data, allowed)
+        && hasOnlyAllowedFields(data, allowed)
+        && validStr(data.quiz_id, 1, 100)
+        && validStr(data.quiz_title, 1, 120)
+        && validStr(data.quiz_category, 1, 60)
+        && validStr(data.student_name, 2, 60)
+        && data.score is int
+        && data.total_questions is int
+        && data.total_questions >= 1
+        && data.total_questions <= 25
+        && data.score >= 0
+        && data.score <= data.total_questions
+        && data.percentage is number
+        && data.percentage >= 0
+        && data.percentage <= 100
+        && data.duration_seconds is int
+        && data.duration_seconds >= 0
+        && data.tab_switches is int
+        && data.tab_switches >= 0
+        && data.copy_attempts is int
+        && data.copy_attempts >= 0
+        && data.cheat_score is int
+        && data.cheat_score >= 0
+        && data.cheat_score <= 100
+        && data.cheat_status in ['clean', 'suspicious', 'cheating']
+        && validStr(data.cheat_reasons, 1, 400)
+        && data.answers is list
+        && data.answers.size() == data.total_questions
+        && validStr(data.submitted_at_str, 5, 30)
+        && data.created_at is timestamp;
+    }
+
+    match /quizzes/{quizId} {
+      allow read: if true;
+      allow create: if isValidQuiz(request.resource.data);
+      allow update, delete: if false;
+    }
+
+    match /attempts/{attemptId} {
+      allow read: if true;
+      allow create: if isValidAttempt(request.resource.data);
+      allow update, delete: if false;
+    }
+
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}
